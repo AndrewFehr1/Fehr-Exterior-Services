@@ -1,73 +1,11 @@
-document.addEventListener("DOMContentLoaded", () => {
-  // Mobile nav toggle
-  const navToggle = document.getElementById("navToggle");
-  const navMenu = document.getElementById("navMenu");
-
-  if (navToggle && navMenu) {
-    const setOpen = (open) => {
-      navMenu.classList.toggle("open", open);
-      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    };
-
-    navToggle.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const isOpen = navMenu.classList.contains("open");
-      setOpen(!isOpen);
-    });
-
-    // Close menu when a link is tapped
-    navMenu.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => setOpen(false));
-    });
-
-    // Close if user taps outside menu
-    document.addEventListener("click", (e) => {
-      const clickedInsideMenu = navMenu.contains(e.target);
-      const clickedToggle = navToggle.contains(e.target);
-      if (!clickedInsideMenu && !clickedToggle) setOpen(false);
-    });
-
-    // Close on escape
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") setOpen(false);
-    });
-  }
-
-  // Footer year
-  const yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-  // Quote form: opens user's email app with a prefilled message
-  const quoteForm = document.getElementById("quoteForm");
-  if (quoteForm) {
-    quoteForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-
-      const data = new FormData(quoteForm);
-      const name = (data.get("name") || "").toString().trim();
-      const phone = (data.get("phone") || "").toString().trim();
-      const location = (data.get("location") || "").toString().trim();
-      const service = (data.get("service") || "").toString().trim();
-      const details = (data.get("details") || "").toString().trim();
-
-      const subject = encodeURIComponent(`Quote Request - ${service || "Service"}`);
-      const bodyLines = [
-        `Name: ${name}`,
-        `Phone: ${phone || "N/A"}`,
-        `Location: ${location || "N/A"}`,
-        `Service: ${service}`,
-        "",
-        "Details:",
-        details,
-        "",
-        "Sent from the Fehr Exterior Services website."
-      ];
-
-      const body = encodeURIComponent(bodyLines.join("\n"));
-      const mailto = `mailto:fehrexteriorservices@gmail.com?subject=${subject}&body=${body}`;
-
-      window.location.href = mailto;
-    });
-  }
+document.addEventListener('DOMContentLoaded',()=>{
+  const menu=document.querySelector('.menu'), links=document.querySelector('.navlinks');
+  if(menu&&links){const close=()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false')};menu.addEventListener('click',()=>{const open=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});links.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();menu.focus()}});document.addEventListener('click',e=>{if(!links.contains(e.target)&&!menu.contains(e.target))close()})}
+  document.querySelectorAll('.year').forEach(el=>el.textContent=new Date().getFullYear());
+  const form=document.querySelector('#quote-form');if(!form)return;
+  const status=document.querySelector('#quote-status');form.querySelectorAll('button[type=submit]').forEach(b=>b.disabled=false);
+  const chosen=new URLSearchParams(location.search).get('service');
+  const service=form.elements.service;if(chosen&&[...service.options].some(o=>o.value===chosen))service.value=chosen;
+  function message(){const d=new FormData(form);return 'Hi Fehr Exterior Services, I would like a free quote.\n\nName: '+d.get('name')+'\nPhone: '+d.get('phone')+'\nTown: '+d.get('town')+'\nService: '+(service.options[service.selectedIndex]?.text||d.get('service'))+'\nDetails: '+(d.get('details')||'Not provided')}
+  form.addEventListener('submit',e=>{e.preventDefault();const method=e.submitter?.value||'text';const body=message();if(method==='email'){status.textContent='Your email app should open. Review and send the message to complete your request.';location.href='mailto:fehrexteriorservices@gmail.com?subject='+encodeURIComponent('Quote request - '+service.options[service.selectedIndex].text)+'&body='+encodeURIComponent(body)}else if(method==='text'){status.textContent='Your messaging app should open. Review and send the message; attach any project photos there.';location.href='sms:+15706246674'+(/iPad|iPhone|iPod/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(body)}else{const copy=()=>{status.textContent='Quote details copied. Paste them into a text or email and send to Fehr Exterior Services.'};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(body).then(copy).catch(()=>{status.textContent='Could not copy automatically. Please use Text or Email instead.'})}else{status.textContent='Clipboard unavailable. Please use Text or Email instead.'}}});
 });
