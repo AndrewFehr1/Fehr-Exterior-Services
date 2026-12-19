@@ -8,3 +8,19 @@
 @media(max-width:640px){.owner-photo img{height:290px;object-position:center 55%}.owner-intro{gap:18px}.area-list span{font-size:13px}}
 
 .project-single{height:300px;background:#e4ecf1;overflow:hidden}.project-single img{width:100%;height:100%;object-fit:cover;object-position:center 50%}@media(max-width:920px){.project-single{height:245px}}@media(max-width:640px){.project-single{height:240px}}
+
+/* Mobile layout hardening: let grid children shrink and retain natural zoom. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
+body{max-width:100%;min-width:0;overflow-wrap:break-word}
+.wrap,.hero-grid,.cards,.projects,.split,.process,.quote-grid,.footer-grid,.form-grid,.service-table{min-width:0}
+.hero-grid>*,.cards>*,.projects>*,.split>*,.process>*,.quote-grid>*,.footer-grid>*,.form-grid>*,.service-table>*,.pair>*{min-width:0}
+img{max-inline-size:100%}
+@media(max-width:640px){
+ .hero-grid,.cards,.projects,.split,.process,.quote-grid,.footer-grid,.form-grid,.service-table{grid-template-columns:minmax(0,1fr)}
+ .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .nav{gap:12px}.brand{min-width:0}.menu{flex-shrink:0}.navlinks{max-width:100%}
+ .hero h1{font-size:clamp(32px,10.8vw,43px)}
+ .hero-project figcaption{flex-wrap:wrap}.actions .btn{min-width:0}
+ .field input,.field select,.field textarea{font-size:16px}
+ .contact-link,.footer a{overflow-wrap:anywhere}
+}
